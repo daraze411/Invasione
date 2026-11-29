@@ -486,7 +486,7 @@ button.die.sel{box-shadow:inset -3px -3px 0 rgba(0,0,0,.38),inset 3px 3px 0 rgba
 .pv img{max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 10px 40px #000}
 .pv .hint{position:absolute;left:0;right:0;bottom:calc(12px + var(--badge,0px))}
 /* schermata finale */
-.endscr{position:fixed;inset:0;z-index:15;background:#05080d url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA00lEQVR4Xu3cMQ6CMBQAUHB28JyexdlDeAhP4ujowOCOk4maIAQotPz3ZkKb//spND9UFUk1z/b8b4Bd0tGDewe/LwkkJPgzax+X68y3BIBy2RghvNu9OYUPQm4kJRibMQAAABTH53w3Z1tMp0/m26KdcTrFMqACAAAAAAAAAAAAAGLTl1+AIUkack22ip48jBKll3/N6q67MvMZ/MO+Po7KINNEqQB+rPlIgPSs8IUJeA8BApiFv71kqOikFD15AAAA4nHSzDZZ2QAAi/DaBQBsygvgUG6JzxaG8gAAAABJRU5ErkJggg==) repeat;background-size:192px 192px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px) + var(--badge,0px)) max(16px,env(safe-area-inset-left,0px))}
+.endscr{position:fixed;inset:0;z-index:15;background:#05080d url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA00lEQVR4Xu3cMQ6CMBQAUHB28JyexdlDeAhP4ujowOCOk4maIAQotPz3ZkKb//spND9UFUk1z/b8b4Bd0tGDewe/LwkkJPgzax+X68y3BIBy2RghvNu9OYUPQm4kJRibMQAAABTH53w3Z1tMp0/m26KdcTrFMqACAAAAAAAAAAAAAGLTl1+AIUkack22ip48jBKll3/N6q67MvMZ/MO+Po7KINNEqQB+rPlIgPSs8IUJeA8BApiFv71kqOikFD15AAAA4nHSzDZZ2QAAi/DaBQBsygvgUG6JzxaG8gAAAABJRU5ErkJggg==) repeat;background-size:192px 192px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;text-align:center;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px) + var(--badge,0px)) max(16px,env(safe-area-inset-left,0px))}
 .endscr canvas{display:block;width:min(100%,560px,62vh);height:auto;aspect-ratio:160/100;image-rendering:pixelated;border:2px solid var(--line);background:#000;flex:0 0 auto}
 .endscr h1{margin:0;font-family:var(--pix);font-weight:400;font-size:clamp(20px,6.4vw,36px);line-height:1.35;color:var(--ok);text-shadow:3px 3px 0 #000;text-wrap:balance}
 .endscr h1.l{color:var(--warn)}.endscr h1.d{color:var(--paper)}
@@ -601,7 +601,7 @@ button.die.sel{box-shadow:inset -3px -3px 0 rgba(0,0,0,.38),inset 3px 3px 0 rgba
 .tvw{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#000}
 .tvan{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
 .tvho{position:absolute;left:3%;top:22%;width:38%;aspect-ratio:1;animation:hofl 3.4s ease-in-out infinite}
-.tvph{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover;filter:invert(1) sepia(1) hue-rotate(75deg) saturate(3) brightness(1.15);mix-blend-mode:screen;opacity:.85;animation:hofk 2.6s steps(1) infinite;box-shadow:0 0 18px 3px rgba(90,255,160,.55)}
+.tvph{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover;filter:sepia(1) hue-rotate(80deg) saturate(2.4) brightness(.78) contrast(1.25);opacity:.92;-webkit-mask-image:radial-gradient(ellipse at center,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 66%,transparent 100%);animation:hofk 2.6s steps(1) infinite;}
 .tvho::before{content:'';position:absolute;left:0;right:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(150,255,190,.55) 50%,transparent 100%);height:18%;animation:hosw 2.2s linear infinite;mix-blend-mode:screen}
 .tvho::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-9%;height:11%;border-radius:50%;background:radial-gradient(ellipse,rgba(120,255,180,.75),rgba(120,255,180,0) 70%);animation:hofk 2.6s steps(1) infinite}
 .tvan{animation:tvb 3.2s steps(4) infinite}
@@ -615,6 +615,7 @@ button.die.sel{box-shadow:inset -3px -3px 0 rgba(0,0,0,.38),inset 3px 3px 0 rgba
 .tvsc{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
 .tvt{margin:0;padding:10px 12px 12px;font-family:var(--disp);font-size:14px;line-height:1.35;min-height:7.5em;border-top:2px solid #2f7a4f}
 @media (prefers-reduced-motion:reduce){.tvh .live{animation:none}}
+.endscr>:first-child{margin-top:auto}.endscr>:last-child{margin-bottom:auto}
 </style>
 <div id="app"></div>
 <div id="tip" hidden></div>
