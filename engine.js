@@ -145,7 +145,7 @@ function tokScan(s){if(!s.cap||!s.token||!(s.token[0]||s.token[1]))return;for(le
 function run(s){let g=0;tokScan(s);while(!s.pend&&!s.over&&g++<20000){if(s.endNow){s.endNow=false;s.st=[{k:'resolve'}];}const t=s.st.pop();if(!t)throw new Error('stack vuoto');TASK[t.k](s,t);tokScan(s);}return s;}
 function answer(s,idx){const pd=s.pend;s.pend=null;FN[pd.ctx.then](s,pd.ctx,pd.opts[idx].v);run(s);return s;}
 /* setup */
-function newGame(o){o=o||{};const s={cap:!!o.cap,caps:null,bonus:!!o.bonus,karUsed:[false,false],token:[false,false],daniUsed:[false,false],silUsed:[false,false],nuySold:[false,false],tseen:{},rs:(o.seed||Date.now())|0,fac:o.fac||['T','A'],rd:0,turn:0,slot:0,first:0,order:[0,1],pv:[0,0],co:[1,1],hand:[[],[]],deck:[[],[]],disc:[[],[]],vir:[0,0],dbl:[false,false],skip:[false,false],pass:[false,false],vdeck:[],vdisc:[],evdeck:[],fr:[],dice:[[],[]],ord:0,st:[],pend:null,log:[],over:false,endNow:false,res:null,hold:o.hold,nl:o.nl,winner:-2,q:[]};
+function newGame(o){o=o||{};const s={cap:!!o.cap,caps:null,bonus:!!o.bonus,karUsed:[false,false],token:[false,false],daniUsed:[false,false],silUsed:[false,false],nuySold:[false,false],vcU:[false,false],vxU:[false,false],tseen:{},rs:(o.seed||Date.now())|0,fac:o.fac||['T','A'],rd:0,turn:0,slot:0,first:0,order:[0,1],pv:[0,0],co:[1,1],hand:[[],[]],deck:[[],[]],disc:[[],[]],vir:[0,0],dbl:[false,false],skip:[false,false],pass:[false,false],vdeck:[],vdisc:[],evdeck:[],fr:[],dice:[[],[]],ord:0,st:[],pend:null,log:[],over:false,endNow:false,res:null,hold:o.hold,nl:o.nl,winner:-2,q:[]};
  s.caps=s.cap?[0,1].map(p=>(o.caps&&o.caps[p])||(s.fac[p]==='T'?'mark':'kar')):[null,null];
  const ids=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].concat(o.bonus?[27,28]:[]);
  for(let p=0;p<2;p++)s.deck[p]=shuffle(s,ids.map(i=>s.fac[p]==='A'?i+100:i));
@@ -169,7 +169,7 @@ TASK.roundStart=s=>{s.rd++;
 FN.first=(s,c,v)=>{s.first=v;};
 TASK.setup=s=>{s.setRd=s.rd;s.order=[s.first,1-s.first];s.turn=1;s.slot=0;s.pass=[false,false];s.skip=[false,false];s.dbl=[false,false];s.spore=[false,false];s.endNow=false;
  for(let p=0;p<2;p++){s.dice[p]=[];for(let i=0;i<7;i++){s.dice[p].push({i,p,v:s.tutDice?s.tutDice[p][i]:1+ri(s,6),loc:(i===6&&s.token&&s.token[p])?'K':'R',f:-1,x:-1,ord:0,fz:0});}}
- s.nuySold=[false,false];s.tseen={};
+ s.nuySold=[false,false];s.vcU=[false,false];s.vxU=[false,false];s.tseen={};
  if(!s.cdeck)s.cdeck=shuffle(s,['M','M','M','M','B','B','B','B','DH','DH','DL','DL']);
  s.fr=[];for(let f=0;f<3;f++){const ev=s.evdeck.pop();s.fr.push({ev,cond:ev===9?null:s.cdeck.pop(),flip:ev===9,sp:ev===9?[null,null,null,null]:[]});}
  log(s,'— Round '+s.rd+' — apre: '+fn(s,s.first));push(s,{k:'next'});};
@@ -205,11 +205,11 @@ function legalMain(s,p,extra){const o=[],q=1-p,seen={};
  for(const c of ids){const k=tk(s,p,c);if(k==='jolly'||k==='resp')continue;if(tplan(s,p,c).ok)o.push({l:'Gioca: '+tt(s,p,c),v:{t:'play',c}});}
  const rd={};for(const d of s.dice[p]){if(d.loc==='R'&&!d.fz&&!rd[d.v])rd[d.v]=d;}
  for(const c of ids)for(const v of TECH[cb(c)].v)for(const k in rd){const d=rd[k];o.push({l:'Usa il valore '+v+' di una carta sul dado '+d.v+' (+1 Virus)',v:{t:'val',c,v,d:d.i},m:[{o:p,i:d.i,set:{v}}]});}
- for(let n=1;n<=5-s.co[p];n++)o.push({l:'Prendi '+n+' Virus → +'+n+' €',v:{t:'vcoins',n}});
+ if(!s.vcU[p])for(let n=1;n<=5-s.co[p];n++)o.push({l:'Prendi '+n+' Virus → +'+n+' € (non conta come azione, 1 volta per round)',v:{t:'vcoins',n}});
  if(hasCap(s,p,'dani')&&!s.daniUsed[p]){const sn={};for(const d of s.dice[p]){if(d.loc!=='F')continue;const k=d.f+'/'+d.v;if(sn[k])continue;sn[k]=1;o.push({l:'Dani Rada: scarta il tuo '+d.v+' su '+FR[d.f]+' e gioca il Parassita',v:{t:'dani',d:d.i},m:[{o:p,i:d.i,set:{loc:'K'}}]});}}
  if(hasCap(s,p,'dani')&&s.token[p]&&!s.silUsed[p])o.push({l:'Silvya Singer: rimuovi il Parassita e rimetti in gioco il dado (rilanciato)',v:{t:'silvya'}});
  if(hasCap(s,p,'nuy')&&!s.nuySold[p]){const sn={};for(const d of s.dice[p]){if(d.loc!=='R'||sn[d.v])continue;sn[d.v]=1;o.push({l:'Nuy Tinck: vendi il dado '+d.v+' della riserva (+1 €)',v:{t:'nuysell',d:d.i}});}}
- if(!extra)o.push({l:'Prendi 1 Virus per un\'azione extra',v:{t:'vextra'}});
+ if(!extra&&!s.vxU[p])o.push({l:'Prendi 1 Virus per un\'azione extra (non conta come azione, 1 volta per round)',v:{t:'vextra'}});
  o.push(extra?{l:'Nessuna azione extra',v:{t:'none'}}:{l:'Passa',v:{t:'pass'}});
  return o;}
 function doPlace(s,p,a){const d=s.dice[p][a.d],fr=s.fr[a.f];
@@ -235,8 +235,8 @@ FN.main=(s,c,a)=>{const p=c.p,q=1-p;
  case'sellbuy':rem(s.hand[p],a.c);s.disc[p].push(a.c);gain(s,p,1);s.co[p]-=2;drawT(s,p);log(s,fn(s,p)+' vende e compra una Tecnologia');break;
  case'play':playTech(s,p,a.c);break;
  case'val':{rem(s.hand[p],a.c);s.disc[p].push(a.c);s.dice[p][a.d].v=a.v;log(s,fn(s,p)+' usa il valore '+a.v+' di una Tecnologia');push(s,{k:'vtake',p,n:1});break;}
- case'vcoins':gain(s,p,a.n);log(s,fn(s,p)+' prende '+a.n+' Virus per '+a.n+' €');push(s,{k:'vtake',p,n:a.n});break;
- case'vextra':log(s,fn(s,p)+' prende un Virus per un\'azione extra');push(s,{k:'vtake',p,n:1},{k:'askExtra',p});break;}};
+ case'vcoins':gain(s,p,a.n);log(s,fn(s,p)+' prende '+a.n+' Virus per '+a.n+' €');s.vcU[p]=true;push(s,{k:'vtake',p,n:a.n},{k:'reask',p,extra:c.extra});break;
+ case'vextra':log(s,fn(s,p)+' prende un Virus per un\'azione extra');s.vxU[p]=true;push(s,{k:'vtake',p,n:1},{k:'askExtra',p},{k:'reask',p,extra:false});break;}};
 /* tecnologie */
 function pairsDiscard(s,p){const h=s.hand[p],out=[],seen={};for(let i=0;i<h.length;i++)for(let j=i+1;j<h.length;j++){const k=Math.min(h[i],h[j])+'/'+Math.max(h[i],h[j]);if(seen[k])continue;seen[k]=1;out.push({l:'Scarta: '+tt(s,p,h[i])+' + '+tt(s,p,h[j]),v:[i,j],h:-(worth(s,p,h[i])+worth(s,p,h[j]))});}return out;}
 function handOpts(s,p,pile,ex){const out=[];const src=pile==='hand'?s.hand[p]:s.disc[p].slice(0,ex===undefined?undefined:ex);for(const c of uniq(src))out.push({l:tt(s,p,c),v:c,h:worth(s,p,c)});return out;}
